@@ -1,0 +1,16 @@
+# Netlify serves the prebuilt site/ folder. No build step is needed:
+# run `python3 build.py` locally (or ask Claude) and commit the result.
+[build]
+  publish = "site"
+  command = ""
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
