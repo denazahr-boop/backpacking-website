@@ -50,7 +50,7 @@ a{color:#34376b}a:hover{color:#262a5e}
 <p style="margin: 0 0 20px; font-size: clamp(17px, 2vw, 21px); color: #e6e7f7">Winter in Yunnan, China</p>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
 <span style="background: rgba(255,255,255,0.18); padding: 8px 14px; border-radius: 99px; font-size: 15px">12 days</span>
-<span style="background: rgba(255,255,255,0.18); padding: 8px 14px; border-radius: 99px; font-size: 15px">2 groups, up to 6 travellers each</span>
+<span style="background: rgba(255,255,255,0.18); padding: 8px 14px; border-radius: 99px; font-size: 15px">2 groups per departure</span>
 <span style="background: rgba(255,255,255,0.18); padding: 8px 14px; border-radius: 99px; font-size: 15px">Professional photographer</span>
 <span style="background: #fff; color: #34376b; padding: 8px 14px; border-radius: 99px; font-size: 15px; font-weight: 600">Age 7+ (high altitude)</span>
 </div>
@@ -100,7 +100,7 @@ a{color:#34376b}a:hover{color:#262a5e}
 <button class="dep" role="radio" aria-checked="{{ p.on }}" onClick="{{ p.pick }}" style="display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border-radius: 12px; border: {{ p.border }}; background: {{ p.bg }}; cursor: pointer; font: 15px Outfit, sans-serif; color: #1d2040; text-align: left"><span style="font-weight: 600">{{ p.label }}</span><span style="font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: {{ p.tagBg }}; color: {{ p.tagFg }}; white-space: nowrap">{{ p.status }}</span></button>
 </sc-for>
 </div>
-<p style="margin: 0 0 0px; font-size: 14px; color: #4c5170">2 groups, up to 6 travellers each + photographer · Age 7+ (high altitude)</p>
+<p style="margin: 0 0 0px; font-size: 14px; color: #4c5170">{{ grpNote }} + photographer · Age 7+ (high altitude)</p>
 </aside>
 </div>
 </div>
@@ -304,9 +304,10 @@ function payPlan(self, price, iso, approx, ex) {
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { dep: null }; }
   renderVals() {
-    const T = {"name": "Amazing Roadtrip Yunnan + Shangri-La", "ex": {"days": 12, "tip": 1000000, "ins": 500000, "insOpt": false}, "price": 21500000, "end": "2027-01-27", "deps": [{"label": "16–27 January 2027", "status": "1 of 12 slots left", "kind": "open", "iso": "2027-01-16", "approx": false}]};
-    if (T.end && new Date() > new Date(T.end + 'T23:59:59')) T.deps.forEach((d) => { d.kind = 'past'; d.status = 'Past trip'; });
-    const open = Math.max(0, T.deps.findIndex((d) => d.kind === 'open'));
+    const T = {"name": "Amazing Roadtrip Yunnan + Shangri-La", "ex": {"days": 12, "tip": 1000000, "ins": 500000, "insOpt": false}, "price": 21500000, "deps": [{"label": "16–27 January 2027", "status": "1 of 12 slots left", "kind": "open", "iso": "2027-01-16", "approx": false, "end": "2027-01-27", "grp": "2 groups, up to 6 travellers each"}, {"label": "Mid December 2027", "status": "Dates TBA · 14 seats", "kind": "soon", "iso": "2027-12-15", "approx": true, "grp": "14 seats: 2 groups of up to 7 travellers"}]};
+    T.deps.forEach((d) => { if (d.end && new Date() > new Date(d.end + 'T23:59:59')) { d.kind = 'past'; d.status = 'Past trip'; } });
+    const first = (k) => T.deps.findIndex((d) => d.kind === k);
+    const open = Math.max(0, first('open') >= 0 ? first('open') : first('soon'));
     const i = this.state.dep == null ? open : this.state.dep;
     const cur = T.deps[i];
     const S = { past: ['#f1f1f4', '#6a6f8c'], soon: ['#fff4e0', '#7a4a00'], sold: ['#f6e6e7', '#93050f'], open: ['#eceefb', '#34376b'] };
@@ -316,7 +317,7 @@ class Component extends DCLogic {
       : "Hi Backpack.ing! I'd like to join the " + T.name + ' open trip.\nDeparture: ' + cur.label;
     const plan = T.price ? payPlan(this, T.price, cur.iso, cur.approx, T.ex) : { payMsg: '' };
     return {
-      ...plan, payDep: cur.label,
+      ...plan, payDep: cur.label, grpNote: cur.grp,
       deps: T.deps.map((d, k) => ({ label: d.label, status: d.status, on: k === i, border: k === i ? '2px solid #34376b' : '1px solid #e1e3ef', bg: k === i ? '#f4f5fc' : '#fff', tagBg: S[d.kind][0], tagFg: S[d.kind][1], pick: () => this.setState({ dep: k }) })),
       cta: cur.kind === 'past' ? 'Ask about the next one on WhatsApp' : cur.kind === 'sold' ? 'Join the waitlist on WhatsApp' : cur.kind === 'soon' ? 'Notify me on WhatsApp' : 'Chat our admin on WhatsApp',
       waHref: 'https://wa.me/6281125199900?text=' + encodeURIComponent(msg + (cur.kind === 'open' || cur.kind === 'soon' ? plan.payMsg : ''))

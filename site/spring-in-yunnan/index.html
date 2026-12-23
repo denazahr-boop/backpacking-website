@@ -303,7 +303,7 @@ function payPlan(self, price, iso, approx, ex) {
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { dep: null }; }
   renderVals() {
-    const T = {"name": "Spring in Yunnan", "ex": {"days": 7, "tip": 750000, "ins": 500000, "insOpt": false}, "price": 18300000, "end": null, "deps": [{"label": "10–16 April 2027", "status": "2 of 14 slots left", "kind": "open", "iso": "2027-04-10", "approx": false}]};
+    const T = {"name": "Spring in Yunnan", "ex": {"days": 7, "tip": 750000, "ins": 500000, "insOpt": false}, "price": 18300000, "end": null, "deps": [{"label": "10–16 April 2027", "status": "Sold out", "kind": "sold", "iso": "2027-04-10", "approx": false}]};
     if (T.end && new Date() > new Date(T.end + 'T23:59:59')) T.deps.forEach((d) => { d.kind = 'past'; d.status = 'Past trip'; });
     const open = Math.max(0, T.deps.findIndex((d) => d.kind === 'open'));
     const i = this.state.dep == null ? open : this.state.dep;

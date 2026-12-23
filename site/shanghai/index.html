@@ -300,7 +300,7 @@ function payPlan(self, price, iso, approx, ex) {
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { dep: null }; }
   renderVals() {
-    const T = {"name": "Shanghai", "ex": {"days": 5, "tip": 500000, "ins": 500000, "insOpt": true}, "price": 11900000, "end": null, "deps": [{"label": "24–28 March 2027 · Spring in Shanghai", "status": "3 slots left", "kind": "open", "iso": "2027-03-24", "approx": false}, {"label": "3–7 May 2027 · Spring in Shanghai", "status": "5 slots left", "kind": "open", "iso": "2027-05-03", "approx": false}, {"label": "2–6 December 2027", "status": "Full", "kind": "sold", "iso": "2027-12-02", "approx": false}]};
+    const T = {"name": "Shanghai", "ex": {"days": 5, "tip": 500000, "ins": 500000, "insOpt": true}, "price": 11900000, "end": null, "deps": [{"label": "24–28 March 2027 · Spring in Shanghai", "status": "3 slots left", "kind": "open", "iso": "2027-03-24", "approx": false}, {"label": "3–7 May 2027 · Spring in Shanghai", "status": "5 slots left", "kind": "open", "iso": "2027-05-03", "approx": false}, {"label": "4–8 December 2027", "status": "Full", "kind": "sold", "iso": "2027-12-04", "approx": false}]};
     if (T.end && new Date() > new Date(T.end + 'T23:59:59')) T.deps.forEach((d) => { d.kind = 'past'; d.status = 'Past trip'; });
     const open = Math.max(0, T.deps.findIndex((d) => d.kind === 'open'));
     const i = this.state.dep == null ? open : this.state.dep;
