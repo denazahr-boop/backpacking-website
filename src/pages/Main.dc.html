@@ -402,6 +402,32 @@ a{color:#34376b}a:hover{color:#262a5e}
 </div>
 </section>
 
+<section id="playlist" style="padding: clamp(40px, 5vw, 72px) 0">
+<div class="w">
+<div style="background: #34376b; color: #fff; border-radius: 30px; padding: clamp(24px, 4vw, 48px); display: flex; flex-wrap: wrap; gap: clamp(24px, 4vw, 48px); align-items: center">
+<div style="flex: 1 1 320px; min-width: 0">
+<p style="margin: 0 0 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #ff9aa2">Playlist</p>
+<h2 style="margin: 0 0 12px; font-size: clamp(28px, 3.4vw, 40px); letter-spacing: -0.025em; font-weight: 700; line-height: 1.1">The soundtrack of our trips</h2>
+<p style="margin: 0 0 24px; font-size: 17px; line-height: 1.5; color: rgba(255,255,255,0.85)">Backpacking vibes: the songs we picked to go with the trips. Press play and keep scrolling.</p>
+<a href="https://www.youtube.com/playlist?list=PLCprEknbPB6w" target="_blank" rel="noopener" style="display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 600; font-size: 16px; text-decoration: none; border: 1px solid rgba(255,255,255,0.5); padding: 12px 18px; border-radius: 8px">Open on YouTube <span style="color: #ff9aa2">➚</span></a>
+</div>
+<div style="flex: 1 1 420px; min-width: 0">
+<div style="position: relative; aspect-ratio: 16 / 9; border-radius: 18px; overflow: hidden; background: #0f1124">
+<sc-if value="{{ noMusic }}" hint-placeholder-val="{{ true }}">
+<button onClick="{{ playMusic }}" aria-label="Play the Backpacking vibes playlist" style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0; padding: 0; cursor: pointer; background: #0f1124 url('/_blob/f45ff5c877d8b81d66882e3c96609029') center / cover no-repeat">
+<span aria-hidden="true" style="position: absolute; inset: 0; background: rgba(15,17,36,0.45)"></span>
+<span aria-hidden="true" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 76px; height: 76px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3)"><svg width="28" height="28" viewBox="0 0 24 24" fill="#34376b"><path d="M8 5v14l11-7z"/></svg></span>
+<span style="position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; color: #fff; font: 600 15px Outfit, sans-serif">Play Backpacking vibes</span>
+</button>
+</sc-if>
+<sc-if value="{{ musicOn }}" hint-placeholder-val="{{ false }}">
+<iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=PLCprEknbPB6w&amp;autoplay=1&amp;rel=0" title="Backpacking vibes playlist on YouTube" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen style="position: absolute; inset: 0; width: 100%; height: 100%; border: 0"></iframe>
+</sc-if>
+</div>
+</div>
+</div>
+</div>
+</section>
 <section style="padding: clamp(56px, 7vw, 96px) 0">
 <div class="w">
 <div style="position: relative; overflow: hidden; border-radius: 30px; background: linear-gradient(150deg, #444aa8, #262a5e); color: #fff; padding: clamp(40px, 7vw, 96px) clamp(24px, 6vw, 80px); text-align: center; box-shadow: 0 10px 28px rgba(38,42,94,0.28)">
@@ -429,7 +455,7 @@ a{color:#34376b}a:hover{color:#262a5e}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":15370}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { menu: false, q: 0, faq: 0, route: '', from: '', to: '', a: 2, c: 0, i: 0, err: false }; }
+  constructor(p) { super(p); this.state = { menu: false, q: 0, faq: 0, route: '', from: '', to: '', a: 2, c: 0, i: 0, err: false, music: false }; }
   renderVals() {
     const s = this.state;
     const quotes = [
@@ -459,6 +485,7 @@ class Component extends DCLogic {
     const past = Object.fromEntries(Object.entries(END).map(([k, e]) => [k, nowD > new Date(e + 'T23:59:59')]));
     const live = Object.fromEntries(Object.keys(END).map((k) => [k, !past[k]]));
     return {
+      musicOn: s.music, noMusic: !s.music, playMusic: () => this.setState({ music: true }),
       past, live, anyPast: Object.values(past).some(Boolean),
       menuOpen: s.menu,
       toggleMenu: () => this.setState({ menu: !s.menu }),
