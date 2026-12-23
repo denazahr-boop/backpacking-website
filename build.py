@@ -16,7 +16,7 @@ import shutil
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, 'src')
 OUT = os.path.join(ROOT, 'site')
-DOMAIN = 'https://backpack.ing'  # change here if the site lives elsewhere
+DOMAIN = 'https://backpack-ing.netlify.app'  # change here when a custom domain is added
 
 # source page -> (url path, title, description)
 PAGES = {
