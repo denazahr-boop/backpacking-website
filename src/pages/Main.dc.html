@@ -454,7 +454,12 @@ a{color:#34376b}a:hover{color:#262a5e}
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":15370}}'>
 class Component extends DCLogic {
-  constructor(p) { super(p); this.state = { menu: false, q: 0, faq: 0, route: '', from: '', to: '', a: 2, c: 0, i: 0, err: false, music: false }; }
+  constructor(p) { super(p); this.state = { menu: false, q: 0, faq: 0, route: '', from: '', to: '', a: 2, c: 0, i: 0, err: false, music: false }; this._nq = 3; this._tick(); }
+  _tick() {
+    clearTimeout(this._qt);
+    if (typeof window === 'undefined' || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    this._qt = setTimeout(() => { if (!document.hidden) this.setState({ q: (this.state.q + 1) % this._nq }); this._tick(); }, 6000);
+  }
   renderVals() {
     const s = this.state;
     const quotes = [
@@ -490,8 +495,8 @@ class Component extends DCLogic {
       menuOpen: s.menu,
       toggleMenu: () => this.setState({ menu: !s.menu }),
       closeMenu: () => this.setState({ menu: false }),
-      quote: quotes[s.q],
-      dots: quotes.map((_, k) => ({ pick: () => this.setState({ q: k }), label: 'Show testimonial ' + (k + 1), w: k === s.q ? '34px' : '10px', bg: k === s.q ? '#34376b' : '#d3d5e6' })),
+      quote: quotes[s.q], _n: (this._nq = quotes.length),
+      dots: quotes.map((_, k) => ({ pick: () => { this.setState({ q: k }); this._tick(); }, label: 'Show testimonial ' + (k + 1), w: k === s.q ? '34px' : '10px', bg: k === s.q ? '#34376b' : '#d3d5e6' })),
       seatsC: seats(7, 7),
       faqs: faqData.map(([q, a, qi, ai], k) => ({ q, a, qi, ai, open: s.faq === k, sign: s.faq === k ? '−' : '+', toggle: () => this.setState({ faq: s.faq === k ? -1 : k }) })),
       route: s.route, from: s.from, to: s.to,
