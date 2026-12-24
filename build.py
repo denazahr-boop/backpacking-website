@@ -74,6 +74,12 @@ def build_page(name, used):
     script = src[src.index('<script type="text/x-dc"'):]
     script = between(script, '>', '</script>')
     helmet, body, script = (rewrite(t, used) for t in (helmet, body, script))
+    # load photos only when they scroll into view (saves bandwidth); keep the first two eager
+    n = [0]
+    def lazy(m):
+        n[0] += 1
+        return m.group(0) if n[0] <= 2 else '<img loading="lazy" decoding="async" '
+    body = re.sub(r'<img (?!loading=)', lazy, body)
     og_img = re.search(r'/assets/[0-9a-f]{32}\.jpg', body)
     og = DOMAIN + og_img.group(0) if og_img else ''
     url = DOMAIN + path
