@@ -304,17 +304,18 @@ function payPlan(self, price, iso, approx, ex) {
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { dep: null }; }
   renderVals() {
-    const T = {"name": "Spring in Yunnan", "ex": {"days": 7, "tip": 750000, "ins": 500000, "insOpt": false}, "price": 18300000, "end": null, "deps": [{"label": "10–16 April 2027", "status": "Sold out", "kind": "sold", "iso": "2027-04-10", "approx": false}]};
+    const T = {"name": "Spring in Yunnan", "ex": {"days": 7, "tip": 750000, "ins": 500000, "insOpt": false}, "price": 18300000, "end": null, "deps": [{"label": "10–17 April 2027 · with Shangri-La, 8D7N · Rp 19.800.000", "status": "Full", "kind": "sold", "iso": "2027-04-10", "approx": false, "price": 19800000, "days": 8, "short": "10–17 April 2027 (Spring in Yunnan + Shangri-La, 8D7N)"}, {"label": "April 2027 · dates TBA", "status": "11 seats left", "kind": "soon", "iso": "2027-04-10", "approx": true}]};
     if (T.end && new Date() > new Date(T.end + 'T23:59:59')) T.deps.forEach((d) => { d.kind = 'past'; d.status = 'Past trip'; });
-    const open = Math.max(0, T.deps.findIndex((d) => d.kind === 'open'));
+    const first = (k) => T.deps.findIndex((d) => d.kind === k);
+    const open = Math.max(0, first('open') >= 0 ? first('open') : first('soon'));
     const i = this.state.dep == null ? open : this.state.dep;
-    const cur = T.deps[i];
+    const cur = { ...T.deps[i] }; if (cur.short) cur.label = cur.short;
     const S = { past: ['#f1f1f4', '#6a6f8c'], soon: ['#fff4e0', '#7a4a00'], sold: ['#f6e6e7', '#93050f'], open: ['#eceefb', '#34376b'] };
     const msg = cur.kind === 'past' ? 'Hi Backpack.ing! I missed the ' + T.name + ' trip (' + cur.label + '). When is the next one?'
       : cur.kind === 'sold' ? 'Hi Backpack.ing! The ' + T.name + ' trip on ' + cur.label + ' is full. Please add me to the waitlist.'
       : cur.kind === 'soon' ? 'Hi Backpack.ing! Please let me know when dates for the ' + T.name + ' open trip (' + cur.label + ') are out.'
       : "Hi Backpack.ing! I'd like to join the " + T.name + ' open trip.\nDeparture: ' + cur.label;
-    const plan = T.price ? payPlan(this, T.price, cur.iso, cur.approx, T.ex) : { payMsg: '' };
+    const plan = T.price ? payPlan(this, cur.price || T.price, cur.iso, cur.approx, cur.days ? { ...T.ex, days: cur.days } : T.ex) : { payMsg: '' };
     return {
       ...plan, payDep: cur.label,
       deps: T.deps.map((d, k) => ({ label: d.label, status: d.status, on: k === i, border: k === i ? '2px solid #34376b' : '1px solid #e1e3ef', bg: k === i ? '#f4f5fc' : '#fff', tagBg: S[d.kind][0], tagFg: S[d.kind][1], pick: () => this.setState({ dep: k }) })),
