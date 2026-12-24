@@ -97,7 +97,7 @@ a{color:#34376b}a:hover{color:#262a5e}
 </div>
 <aside style="margin-top: 40px; background: #fff; border: 1px solid #e1e3ef; border-radius: 30px; padding: clamp(22px, 3vw, 32px); box-shadow: 0 1px 2px rgba(52,55,107,.07), 0 8px 20px rgba(52,55,107,.07)">
 <p style="margin: 0 0 4px; font-size: 15px; color: #4c5170">price</p>
-<p style="margin: 0 0 22px; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Rp 18.300.000<span style="font-size: 15px; font-weight: 400; color: #4c5170"> / person</span></p>
+<p style="margin: 0 0 22px; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">{{ priceText }}<span style="font-size: 15px; font-weight: 400; color: #4c5170"> / person</span></p>
 <p style="margin: 0 0 10px; font-size: 14px; font-weight: 600">Choose a departure</p>
 <div role="radiogroup" aria-label="Departures" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 18px">
 <sc-for list="{{ deps }}" as="p" hint-placeholder-count="1">
@@ -308,7 +308,7 @@ function payPlan(self, price, iso, approx, ex) {
 class Component extends DCLogic {
   constructor(p) { super(p); this.state = { dep: null }; }
   renderVals() {
-    const T = {"name": "Spring in Yunnan", "ex": {"days": 7, "tip": 750000, "ins": 500000, "insOpt": false}, "price": 18300000, "end": null, "deps": [{"label": "10–17 April 2027 · with Shangri-La, 8D7N · Rp 19.800.000", "status": "Full", "kind": "sold", "iso": "2027-04-10", "approx": false, "price": 19800000, "days": 8, "short": "10–17 April 2027 (Spring in Yunnan + Shangri-La, 8D7N)", "note": "This departure includes private transport, hotels for 7 nights and airport transfer."}, {"label": "April 2027 · dates TBA", "status": "11 seats left", "kind": "soon", "iso": "2027-04-10", "approx": true}]};
+    const T = {"name": "Spring in Yunnan", "ex": {"days": 7, "tip": 750000, "ins": 500000, "insOpt": false}, "price": 18300000, "end": null, "deps": [{"label": "10–17 April 2027 · with Shangri-La, 8D7N", "status": "Full", "kind": "sold", "iso": "2027-04-10", "approx": false, "price": 19800000, "days": 8, "short": "10–17 April 2027 (Spring in Yunnan + Shangri-La, 8D7N)", "note": "This departure includes private transport, hotels for 7 nights and airport transfer."}, {"label": "April 2027 · dates TBA", "status": "11 seats left", "kind": "soon", "iso": "2027-04-10", "approx": true}]};
     if (T.end && new Date() > new Date(T.end + 'T23:59:59')) T.deps.forEach((d) => { d.kind = 'past'; d.status = 'Past trip'; });
     const first = (k) => T.deps.findIndex((d) => d.kind === k);
     const open = Math.max(0, first('open') >= 0 ? first('open') : first('soon'));
@@ -321,7 +321,7 @@ class Component extends DCLogic {
       : "Hi Backpack.ing! I'd like to join the " + T.name + ' open trip.\nDeparture: ' + cur.label;
     const plan = T.price ? payPlan(this, cur.price || T.price, cur.iso, cur.approx, cur.days ? { ...T.ex, days: cur.days } : T.ex) : { payMsg: '' };
     return {
-      ...plan, payDep: cur.label, depNote: cur.note || '', hasNote: !!cur.note, noNote: !cur.note,
+      ...plan, payDep: cur.label, depNote: cur.note || '', priceText: 'Rp ' + (cur.price || T.price).toLocaleString('id-ID'), hasNote: !!cur.note, noNote: !cur.note,
       deps: T.deps.map((d, k) => ({ label: d.label, status: d.status, on: k === i, border: k === i ? '2px solid #34376b' : '1px solid #e1e3ef', bg: k === i ? '#f4f5fc' : '#fff', tagBg: S[d.kind][0], tagFg: S[d.kind][1], pick: () => this.setState({ dep: k }) })),
       cta: cur.kind === 'past' ? 'Ask about the next one on WhatsApp' : cur.kind === 'sold' ? 'Join the waitlist on WhatsApp' : cur.kind === 'soon' ? 'Notify me on WhatsApp' : 'Chat our admin on WhatsApp',
       waHref: 'https://wa.me/6281125199900?text=' + encodeURIComponent(msg + (cur.kind === 'open' || cur.kind === 'soon' ? plan.payMsg : ''))
