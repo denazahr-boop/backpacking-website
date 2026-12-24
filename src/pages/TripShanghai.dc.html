@@ -155,7 +155,7 @@ a{color:#34376b}a:hover{color:#262a5e}
 </sc-for>
 </div>
 <p style="margin: 10px 0 0; font-size: 13px; color: #4c5170">{{ bkPaxNote }} The payment plan above is per person; our admin confirms the total.</p>
-<a href="{{ waHref }}" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; padding: 16px 18px; border-radius: 12px; background: #34376b; color: #fff; text-decoration: none; font-weight: 600; font-size: 16px">Chat our admin on WhatsApp <span aria-hidden="true">↗</span></a>
+<a href="{{ waHref }}" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; padding: 16px 18px; border-radius: 12px; background: #34376b; color: #fff; text-decoration: none; font-weight: 600; font-size: 16px">{{ bookCta }} <span aria-hidden="true">↗</span></a>
 <p style="margin: 10px 0 0; font-size: 13px; text-align: center; color: {{ bkHintColor }}">{{ bkHint }}</p>
 </div>
 </div>
@@ -297,10 +297,10 @@ class Component extends DCLogic {
       : "Hi Backpack.ing! I'd like to join the " + T.name + ' open trip.\nDeparture: ' + cur.label;
     const plan = T.price ? payPlan(this, T.price, cur.iso, cur.approx, T.ex) : { payMsg: '' };
     return {
-      ...plan, payDep: cur.label,
+      ...plan, payDep: cur.label, bookCta: cur.kind === 'sold' ? 'Join waitlist' : 'Chat our admin on WhatsApp',
       deps: T.deps.map((d, k) => ({ label: d.label, status: d.status, on: k === i, border: k === i ? '2px solid #34376b' : '1px solid #e1e3ef', bg: k === i ? '#f4f5fc' : '#fff', tagBg: S[d.kind][0], tagFg: S[d.kind][1], pick: () => this.setState({ dep: k }) })),
       cta: cur.kind === 'past' ? 'Ask about the next one on WhatsApp' : cur.kind === 'sold' ? 'Join the waitlist on WhatsApp' : cur.kind === 'soon' ? 'Notify me on WhatsApp' : 'Chat our admin on WhatsApp',
-      waHref: 'https://wa.me/6281125199900?text=' + encodeURIComponent(msg + (cur.kind === 'open' || cur.kind === 'soon' ? plan.payMsg : ''))
+      waHref: 'https://wa.me/6281125199900?text=' + encodeURIComponent(msg + (cur.kind !== 'past' ? plan.payMsg : ''))
     };
   }
 }

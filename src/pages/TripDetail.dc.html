@@ -172,7 +172,7 @@ a{color:#34376b}a:hover{color:#262a5e}
 </sc-for>
 </div>
 <p style="margin: 10px 0 0; font-size: 13px; color: #4c5170">{{ bkPaxNote }} The payment plan above is per person; our admin confirms the total.</p>
-<a href="{{ waHref }}" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; padding: 16px 18px; border-radius: 12px; background: #34376b; color: #fff; text-decoration: none; font-weight: 600; font-size: 16px">Chat our admin on WhatsApp <span aria-hidden="true">↗</span></a>
+<a href="{{ waHref }}" target="_blank" rel="noopener" style="display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 22px; padding: 16px 18px; border-radius: 12px; background: #34376b; color: #fff; text-decoration: none; font-weight: 600; font-size: 16px">{{ bookCta }} <span aria-hidden="true">↗</span></a>
 <p style="margin: 10px 0 0; font-size: 13px; text-align: center; color: {{ bkHintColor }}">{{ bkHint }}</p>
 </div>
 </div>
@@ -369,8 +369,9 @@ class Component extends DCLogic {
         pick: () => this.setState({ dep: k }) })),
       hasSeats: !cur.soon, seats,
       seatLabel: cur.taken + ' of ' + rt.size + ' seats taken + photographer', groupSize: 'Up to ' + rt.size + ' travellers per group',
+      bookCta: cur.sold ? 'Join waitlist' : 'Chat our admin on WhatsApp',
       cta: cur.sold ? 'Join the waitlist on WhatsApp' : cur.soon ? 'Notify me on WhatsApp' : 'Chat our admin on WhatsApp',
-      waHref: 'https://wa.me/6281125199900?text=' + encodeURIComponent(msg + (!cur.sold ? plan.payMsg : ''))
+      waHref: 'https://wa.me/6281125199900?text=' + encodeURIComponent(msg + plan.payMsg)
     };
   }
 }
