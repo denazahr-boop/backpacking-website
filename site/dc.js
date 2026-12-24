@@ -186,8 +186,11 @@
     listen(rootEl);
     render();
     if (location.hash) {
-      var t = document.getElementById(location.hash.slice(1));
-      if (t) t.scrollIntoView();
+      var go = function () { var t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); };
+      go();
+      // photos above may still be loading; land on the target again once the page has settled
+      window.addEventListener('load', go, { once: true });
+      setTimeout(go, 600);
     }
     return comp;
   };
